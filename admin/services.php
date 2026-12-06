@@ -7,6 +7,9 @@ $user = current_user();
 // -------------------------------------------------------------
 // POST HANDLERS
 // -------------------------------------------------------------
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_valid_csrf(base_url('admin/services.php'));
+}
 
 // 1. Add Office
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'add_office') {
@@ -277,6 +280,7 @@ require_once __DIR__ . '/layout_header.php';
       <button onclick="document.getElementById('addOfficeModal').classList.add('hidden')" class="text-white/70 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form action="services.php" method="POST" class="p-6 space-y-4 text-xs">
+      <?= csrf_field() ?>
       <input type="hidden" name="action" value="add_office">
       <div class="grid grid-cols-2 gap-3">
         <div>
@@ -316,6 +320,7 @@ require_once __DIR__ . '/layout_header.php';
       <button onclick="document.getElementById('editOfficeModal').classList.add('hidden')" class="text-white/70 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form action="services.php" method="POST" class="p-6 space-y-4 text-xs">
+      <?= csrf_field() ?>
       <input type="hidden" name="action" value="edit_office">
       <input type="hidden" id="editOffId" name="office_id" value="">
       <div class="grid grid-cols-2 gap-3">
@@ -360,6 +365,7 @@ require_once __DIR__ . '/layout_header.php';
       <button onclick="document.getElementById('addServiceModal').classList.add('hidden')" class="text-white/70 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form action="services.php" method="POST" class="p-6 space-y-4 text-xs">
+      <?= csrf_field() ?>
       <input type="hidden" name="action" value="add_service">
       <div>
         <label class="block font-bold text-slate-700 uppercase mb-1">Target Department / Office *</label>
@@ -412,6 +418,7 @@ require_once __DIR__ . '/layout_header.php';
       <button onclick="document.getElementById('editServiceModal').classList.add('hidden')" class="text-white/70 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form action="services.php" method="POST" class="p-6 space-y-4 text-xs">
+      <?= csrf_field() ?>
       <input type="hidden" name="action" value="edit_service">
       <input type="hidden" id="editServId" name="service_id" value="">
       <div>

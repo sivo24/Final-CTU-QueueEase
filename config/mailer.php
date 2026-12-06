@@ -191,7 +191,7 @@ function render_email_template($title, $recipientName, $message, $meta = [], $ba
         <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #cbd5e1;">
           <!-- Header -->
           <tr>
-            <td style="background-color:#003366;padding:24px 28px;border-bottom:4px solid #f59e0b;">
+            <td style="background-color:#991b1b;padding:24px 28px;border-bottom:4px solid #f59e0b;">
               <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:#fcd34d;margin-bottom:4px;">
                 Cebu Technological University • Daanbantayan Campus
               </div>
@@ -204,12 +204,12 @@ function render_email_template($title, $recipientName, $message, $meta = [], $ba
           <tr>
             <td style="padding:28px;">
               <p style="margin:0 0 14px 0;font-size:14px;color:#475569;">Hello <strong style="color:#0f172a;">{$safeName}</strong>,</p>
-              <h1 style="margin:0 0 12px 0;font-size:18px;font-weight:800;color:#003366;">{$safeTitle}</h1>
+              <h1 style="margin:0 0 12px 0;font-size:18px;font-weight:800;color:#991b1b;">{$safeTitle}</h1>
               {$badgeHtml}
               <p style="margin:0 0 16px 0;font-size:14px;line-height:1.65;color:#334155;">{$safeMessage}</p>
               {$metaHtml}
               <div style="margin-top:24px;text-align:center;">
-                <a href="{$safeUrl}" style="display:inline-block;padding:12px 24px;background-color:#003366;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;border-radius:10px;border-bottom:3px solid #f59e0b;">
+                <a href="{$safeUrl}" style="display:inline-block;padding:12px 24px;background-color:#991b1b;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;border-radius:10px;border-bottom:3px solid #f59e0b;">
                   {$safeCta}
                 </a>
               </div>

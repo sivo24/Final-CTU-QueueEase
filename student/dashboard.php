@@ -6,6 +6,7 @@ $user = current_user();
 
 // Handle Cancel Ticket action
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'cancel_ticket') {
+    require_valid_csrf(base_url('student/dashboard.php'));
     $ticketId = (int)($_POST['ticket_id'] ?? 0);
     if ($ticketId > 0) {
         $tInfoStmt = $pdo->prepare("
@@ -264,6 +265,7 @@ $pendingReqCount = $reqCountStmt->fetchColumn();
 
           <!-- Cancel Ticket Button -->
           <form method="POST" onsubmit="return confirm('Are you sure you want to cancel your queue ticket?');" class="inline">
+            <?= csrf_field() ?>
             <input type="hidden" name="action" value="cancel_ticket">
             <input type="hidden" name="ticket_id" value="<?= $activeTicket['id'] ?>">
             <button type="submit" class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">

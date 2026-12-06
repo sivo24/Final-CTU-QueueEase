@@ -12,6 +12,7 @@ $officeIds = array_column($offices, 'id');
 // POST HANDLERS
 // -------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_valid_csrf(base_url('admin/staff.php'));
     $action = $_POST['action'] ?? '';
 
     // 1. Add New Staff / Admin Account
@@ -252,6 +253,7 @@ require_once __DIR__ . '/layout_header.php';
 
                 <?php if ((int)$s['id'] !== (int)$user['id']): ?>
                   <form method="POST" action="staff.php" class="inline" onsubmit="return confirm('Delete account <?= htmlspecialchars(addslashes($s['full_name'])) ?>?');">
+                    <?= csrf_field() ?>
                     <input type="hidden" name="action" value="delete_staff">
                     <input type="hidden" name="user_id" value="<?= (int)$s['id'] ?>">
                     <button type="submit" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-semibold transition">
@@ -282,6 +284,7 @@ require_once __DIR__ . '/layout_header.php';
     </div>
 
     <form method="POST" action="staff.php" class="p-6 space-y-4">
+      <?= csrf_field() ?>
       <input type="hidden" name="action" value="add_staff">
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -364,6 +367,7 @@ require_once __DIR__ . '/layout_header.php';
     </div>
 
     <form method="POST" action="staff.php" class="p-6 space-y-4">
+      <?= csrf_field() ?>
       <input type="hidden" name="action" value="edit_staff">
       <input type="hidden" name="user_id" id="editUserId">
 

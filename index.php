@@ -27,10 +27,10 @@ if (is_logged_in()) {
         extend: {
           colors: {
             ctu: {
-              blue: '#003366',
-              dark: '#002244',
+              blue: '#991b1b',
+              dark: '#7f1d1d',
               gold: '#f59e0b',
-              accent: '#0284c7'
+              accent: '#0f294a'
             }
           }
         }

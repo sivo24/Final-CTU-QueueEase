@@ -207,9 +207,13 @@ require_once __DIR__ . '/layout_header.php';
 
     input.value = '';
     try {
+      const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
       await fetch('../api/chat.php?action=send', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken
+        },
         body: JSON.stringify({ office_id: activeOfficeId, message: text })
       });
       await loadMessages(true);

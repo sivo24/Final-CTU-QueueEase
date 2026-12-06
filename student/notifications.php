@@ -7,6 +7,7 @@ ensure_email_tables($pdo);
 
 // Handle Toggle Email Notifications
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggle_email') {
+    require_valid_csrf(base_url('student/notifications.php'));
     $newVal = (int)($_POST['email_notifications'] ?? 0) === 1 ? 1 : 0;
     $upd = $pdo->prepare("UPDATE users SET email_notifications = ? WHERE id = ?");
     $upd->execute([$newVal, $user['id']]);
@@ -74,6 +75,7 @@ $notifications = $stmt->fetchAll();
     </div>
   </div>
   <form method="POST" action="notifications.php" class="flex-shrink-0">
+    <?= csrf_field() ?>
     <input type="hidden" name="action" value="toggle_email">
     <input type="hidden" name="email_notifications" value="<?= $emailOptIn ? 0 : 1 ?>">
     <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold border transition <?= $emailOptIn ? 'bg-slate-50 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border-slate-200' : 'bg-ctu-blue hover:bg-ctu-dark text-white border-ctu-blue shadow-sm' ?>">

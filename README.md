@@ -42,18 +42,33 @@ A web-based queue and student services management system built for **CTU Daanban
 
 ## Deployment & Setup Instructions
 
-1. **Database Setup:**
-   - Ensure Apache and MySQL are running.
-   - Import `database/schema.sql` into MySQL (creates database `ctu_queue_system` with the 6 campus offices, 23 services, email settings table, and initial administrator account).
-   - Update database credentials in `config/database.php` if deploying outside local XAMPP defaults.
+1. **Environment Configuration:**
+   - Copy `.env.example` to `.env` in the project root:
+     ```bash
+     cp .env.example .env
+     ```
+   - Update `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS` in `.env` for your target MySQL/MariaDB server.
+   - Keep `APP_ENV=production` and `APP_TIMEZONE=Asia/Manila` in production (set `APP_ENV=development` only for local debugging).
 
-2. **Initial Administrator Login & Hardening:**
+2. **Database Setup:**
+   - Ensure Apache and MySQL/MariaDB are running.
+   - Import `database/schema.sql` into MySQL (creates database `ctu_queue_system` with the 6 campus offices, 23 services, email settings table, and initial administrator account).
+
+3. **Web Server & Permissions:**
+   - Apache uses the included `.htaccess` and `assets/uploads/.htaccess` to disable directory listings, block direct access to `.env`, `config/`, `database/`, and `*.sql`, and prevent script execution inside `assets/uploads/`.
+   - Ensure `assets/uploads/profiles/` is writable by the web server user.
+   - If deploying behind Nginx instead of Apache, mirror the `.htaccess` rules to deny access to `/config`, `/database`, `/\.env`, `/\.git`, and `*.php` under `/assets/uploads/`.
+
+4. **Verify Readiness:**
+   - Visit `/health.php` (e.g., `http://localhost/CTUQueueEase/health.php`) and confirm it returns `{"status":"ok","database":"connected",...}`.
+
+5. **Initial Administrator Login & Hardening:**
    - Open `http://localhost/CTUQueueEase/login.php`.
    - Sign in with the bootstrap administrator account (`ADMIN-001` / `admin@ctu.edu.ph`, initial password `password123`).
    - **Immediately change the administrator password** under **My Profile**.
    - Create departmental staff accounts under **Staff Accounts**.
 
-3. **Configure Email Notifications (Optional):**
+6. **Configure Email Notifications (Optional):**
    - Go to **Admin → Email Notifications** (`admin/email_settings.php`).
    - Switch **Transport Mode** to **SMTP Server**, enter your SMTP host/port/credentials (e.g., Gmail App Password or institutional SMTP), save, and run **Send Test Email Now**.
 

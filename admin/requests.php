@@ -6,6 +6,7 @@ $user = current_user();
 
 // Handle Status & Remarks Update
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_status') {
+    require_valid_csrf(base_url('admin/requests.php'));
     $requestId = (int)($_POST['request_id'] ?? 0);
     $newStatus = trim($_POST['status'] ?? '');
     $remarks   = trim($_POST['admin_remarks'] ?? '');
@@ -232,6 +233,7 @@ require_once __DIR__ . '/layout_header.php';
     </div>
 
     <form action="requests.php" method="POST" class="p-6 space-y-4">
+      <?= csrf_field() ?>
       <input type="hidden" name="action" value="update_status">
       <input type="hidden" id="modalReqId" name="request_id" value="">
 

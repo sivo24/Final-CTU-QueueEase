@@ -11,6 +11,7 @@ $error = '';
 $success = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_valid_csrf(base_url('register.php'));
     $student_id_number = trim($_POST['student_id_number'] ?? '');
     $full_name         = trim($_POST['full_name'] ?? '');
     $email             = trim($_POST['email'] ?? '');
@@ -91,10 +92,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         extend: {
           colors: {
             ctu: {
-              blue: '#003366',
-              dark: '#002244',
+              blue: '#991b1b',
+              dark: '#7f1d1d',
               gold: '#f59e0b',
-              accent: '#0284c7'
+              accent: '#0f294a'
             }
           }
         }
@@ -102,9 +103,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
   </script>
 </head>
-<body class="bg-slate-100 min-h-screen flex flex-col justify-center items-center py-10 px-4 font-sans">
+<body class="min-h-screen flex flex-col justify-center items-center py-10 px-4 font-sans relative bg-slate-900 bg-cover bg-center bg-fixed" style="background-image: url('<?= base_url('assets/images/ctu_campus_bg.jpg') ?>');">
+  <!-- Subtle dark/blue overlay for readability -->
+  <div class="fixed inset-0 bg-gradient-to-br from-slate-900/65 via-ctu-dark/55 to-slate-900/70 backdrop-blur-[2px] pointer-events-none"></div>
 
-  <div class="max-w-lg w-full bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+  <div class="relative z-10 max-w-lg w-full bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-white/30 overflow-hidden">
     
     <div class="bg-ctu-blue px-6 py-6 text-center text-white border-b-4 border-ctu-gold">
       <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center p-1 mx-auto shadow-md mb-2">
@@ -124,6 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <?php endif; ?>
 
       <form action="register.php" method="POST" class="space-y-4">
+        <?= csrf_field() ?>
         
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -157,6 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               <option value="BIT" <?= (isset($_POST['course']) && $_POST['course'] === 'BIT') ? 'selected' : '' ?>>Bachelor of Industrial Technology (BIT)</option>
               <option value="BSHM" <?= (isset($_POST['course']) && $_POST['course'] === 'BSHM') ? 'selected' : '' ?>>BS in Hospitality Management (BSHM)</option>
               <option value="BSF" <?= (isset($_POST['course']) && $_POST['course'] === 'BSF') ? 'selected' : '' ?>>BS in Fisheries (BSF)</option>
+              <option value="BSIE" <?= (isset($_POST['course']) && $_POST['course'] === 'BSIE') ? 'selected' : '' ?>>BS in Industrial Engineering (BSIE)</option>
             </select>
           </div>
           <div>

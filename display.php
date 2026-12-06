@@ -31,8 +31,8 @@ $offices = $stmt->fetchAll();
         extend: {
           colors: {
             ctu: {
-              blue: '#003366',
-              dark: '#001a33',
+              blue: '#991b1b',
+              dark: '#7f1d1d',
               gold: '#f59e0b',
             }
           }

@@ -8,6 +8,7 @@ ensure_email_tables($pdo);
 
 // Handle POST Actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_valid_csrf(base_url('admin/email_settings.php'));
     $action = $_POST['action'] ?? '';
 
     if ($action === 'save_settings') {
@@ -208,6 +209,7 @@ require_once __DIR__ . '/layout_header.php';
     </div>
 
     <form method="POST" action="email_settings.php" class="p-6 space-y-6">
+      <?= csrf_field() ?>
       <input type="hidden" name="action" value="save_settings">
 
       <!-- Master & Transport -->
@@ -358,6 +360,7 @@ require_once __DIR__ . '/layout_header.php';
       </div>
 
       <form method="POST" action="email_settings.php" class="space-y-3">
+        <?= csrf_field() ?>
         <input type="hidden" name="action" value="send_test">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Recipient Email *</label>
@@ -413,6 +416,7 @@ require_once __DIR__ . '/layout_header.php';
     </div>
     <?php if (!empty($logs)): ?>
       <form method="POST" action="email_settings.php" onsubmit="return confirm('Clear all email delivery logs?');">
+        <?= csrf_field() ?>
         <input type="hidden" name="action" value="clear_logs">
         <button type="submit" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition">
           <i class="fa-solid fa-trash-can mr-1"></i> Clear Logs

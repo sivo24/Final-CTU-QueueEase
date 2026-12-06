@@ -42,10 +42,11 @@ try {
         'student_ticket' => $studentTicket
     ]);
 } catch (Exception $e) {
+    error_log('[CTUQueueEase] queue_status error: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode([
         'status'  => 'error',
-        'message' => $e->getMessage()
+        'message' => (defined('APP_ENV') && APP_ENV === 'development') ? $e->getMessage() : 'Unable to fetch queue status.'
     ]);
 }
 

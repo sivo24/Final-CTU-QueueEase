@@ -6,6 +6,7 @@ $user = current_user();
 
 // Handle Service Request Submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'submit_request') {
+    require_valid_csrf(base_url('student/requests.php'));
     $officeId       = (int)($_POST['office_id'] ?? 0);
     $serviceId      = (int)($_POST['service_id'] ?? 0);
     $requestDetails = trim($_POST['request_details'] ?? '');
@@ -216,6 +217,7 @@ $requests = $stmt->fetchAll();
     </div>
 
     <form action="requests.php" method="POST" class="p-6 space-y-4">
+      <?= csrf_field() ?>
       <input type="hidden" name="action" value="submit_request">
 
       <div>

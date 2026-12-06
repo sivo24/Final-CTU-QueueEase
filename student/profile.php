@@ -16,6 +16,11 @@ $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
 $stmt->execute([$user['id']]);
 $profile = $stmt->fetch(PDO::FETCH_ASSOC);
 
+// ─── POST: CSRF Verification ─────────────────────────────────────────────
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_valid_csrf(base_url('student/profile.php'));
+}
+
 // ─── POST: Upload / Remove Profile Photo ──────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['upload_photo', 'remove_photo'], true)) {
     $photoErrors = handle_profile_photo_action($pdo, $user['id'], $profile['profile_photo'] ?? '', base_url('student/profile.php'));
@@ -139,6 +144,7 @@ require_once __DIR__ . '/layout_header.php';
 
         <!-- Change Photo Controls -->
         <form method="POST" action="profile.php" enctype="multipart/form-data" class="mt-4 pt-3 border-t border-white/15">
+          <?= csrf_field() ?>
           <input type="hidden" name="action" value="upload_photo">
           <label class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-lg cursor-pointer transition">
             <i class="fa-solid fa-camera text-amber-300"></i>
@@ -148,6 +154,7 @@ require_once __DIR__ . '/layout_header.php';
         </form>
         <?php if (!empty($profile['profile_photo'])): ?>
           <form method="POST" action="profile.php" class="mt-1.5">
+            <?= csrf_field() ?>
             <input type="hidden" name="action" value="remove_photo">
             <button type="submit" class="text-[11px] text-rose-200 hover:text-white underline">Remove photo</button>
           </form>
@@ -192,6 +199,7 @@ require_once __DIR__ . '/layout_header.php';
         <h3 class="font-bold text-slate-800 text-sm">Edit Profile</h3>
       </div>
       <form method="POST" action="profile.php" class="p-6 space-y-4">
+        <?= csrf_field() ?>
         <input type="hidden" name="action" value="update_profile">
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -285,6 +293,7 @@ require_once __DIR__ . '/layout_header.php';
         <h3 class="font-bold text-slate-800 text-sm">Change Password</h3>
       </div>
       <form method="POST" action="profile.php" class="p-6 space-y-4">
+        <?= csrf_field() ?>
         <input type="hidden" name="action" value="change_password">
 
         <div>

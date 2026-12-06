@@ -18,6 +18,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
   <title><?= isset($pageTitle) ? htmlspecialchars($pageTitle) . ' - ' : '' ?>CTU Student Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -28,10 +29,10 @@ $currentPage = basename($_SERVER['PHP_SELF']);
         extend: {
           colors: {
             ctu: {
-              blue: '#003366',
-              dark: '#002244',
+              blue: '#991b1b',
+              dark: '#7f1d1d',
               gold: '#f59e0b',
-              accent: '#0284c7'
+              accent: '#0f294a'
             }
           }
         }

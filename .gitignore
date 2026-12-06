@@ -1,0 +1,15 @@
+# Environment & local overrides
+.env
+.env.*
+!.env.example
+config/config.local.php
+
+# User-uploaded media
+assets/uploads/profiles/*
+!assets/uploads/profiles/.gitkeep
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

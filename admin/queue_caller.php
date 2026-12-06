@@ -28,33 +28,49 @@ if (!$office) {
 
 // Action 1: Call Next Ticket
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'call_next') {
-    // If there is an existing 'Now Serving' ticket, automatically complete it
-    $prevServingStmt = $pdo->prepare("
-        UPDATE queue_tickets 
-        SET status = 'Completed', completed_at = NOW() 
-        WHERE office_id = ? AND queue_date = CURDATE() AND status = 'Now Serving'
-    ");
-    $prevServingStmt->execute([$activeOfficeId]);
+    require_valid_csrf(base_url('admin/queue_caller.php?office_id=' . $activeOfficeId));
 
-    // Find the next waiting ticket
-    $nextStmt = $pdo->prepare("
-        SELECT q.id, q.ticket_number, q.student_id, s.service_name
-        FROM queue_tickets q
-        JOIN services s ON q.service_id = s.id
-        WHERE q.office_id = ? AND q.queue_date = CURDATE() AND q.status = 'Waiting' 
-        ORDER BY q.queue_order ASC LIMIT 1
-    ");
-    $nextStmt->execute([$activeOfficeId]);
-    $nextTicket = $nextStmt->fetch();
+    $nextTicket = null;
+    $pdo->beginTransaction();
+    try {
+        // If there is an existing 'Now Serving' ticket, automatically complete it
+        $prevServingStmt = $pdo->prepare("
+            UPDATE queue_tickets 
+            SET status = 'Completed', completed_at = NOW() 
+            WHERE office_id = ? AND queue_date = CURDATE() AND status = 'Now Serving'
+        ");
+        $prevServingStmt->execute([$activeOfficeId]);
+
+        // Find the next waiting ticket (locked for update to prevent concurrent double-call)
+        $nextStmt = $pdo->prepare("
+            SELECT q.id, q.ticket_number, q.student_id, s.service_name
+            FROM queue_tickets q
+            JOIN services s ON q.service_id = s.id
+            WHERE q.office_id = ? AND q.queue_date = CURDATE() AND q.status = 'Waiting' 
+            ORDER BY q.queue_order ASC LIMIT 1 FOR UPDATE
+        ");
+        $nextStmt->execute([$activeOfficeId]);
+        $nextTicket = $nextStmt->fetch();
+
+        if ($nextTicket) {
+            $updateStmt = $pdo->prepare("
+                UPDATE queue_tickets 
+                SET status = 'Now Serving', called_at = NOW() 
+                WHERE id = ? AND office_id = ?
+            ");
+            $updateStmt->execute([$nextTicket['id'], $activeOfficeId]);
+        }
+        $pdo->commit();
+    } catch (Exception $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('[CTUQueueEase] call_next error: ' . $e->getMessage());
+        set_flash('error', 'Could not advance the queue. Please try again.');
+        redirect(base_url('admin/queue_caller.php?office_id=' . $activeOfficeId));
+    }
 
     if ($nextTicket) {
-        $updateStmt = $pdo->prepare("
-            UPDATE queue_tickets 
-            SET status = 'Now Serving', called_at = NOW() 
-            WHERE id = ?
-        ");
-        $updateStmt->execute([$nextTicket['id']]);
-
         // Push notification + email to the student
         notify_user_with_email(
             $pdo,
@@ -87,23 +103,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
 // Action 2: Serve Specific Ticket Directly
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'serve_specific') {
+    require_valid_csrf(base_url('admin/queue_caller.php?office_id=' . $activeOfficeId));
+
     $ticketId = (int)($_POST['ticket_id'] ?? 0);
     if ($ticketId > 0) {
-        // Complete previous
-        $pdo->prepare("UPDATE queue_tickets SET status = 'Completed', completed_at = NOW() WHERE office_id = ? AND queue_date = CURDATE() AND status = 'Now Serving'")
-            ->execute([$activeOfficeId]);
+        $target = null;
+        $pdo->beginTransaction();
+        try {
+            $tStmt = $pdo->prepare("
+                SELECT q.ticket_number, q.student_id, s.service_name
+                FROM queue_tickets q
+                JOIN services s ON q.service_id = s.id
+                WHERE q.id = ? AND q.office_id = ? AND q.status = 'Waiting'
+                FOR UPDATE
+            ");
+            $tStmt->execute([$ticketId, $activeOfficeId]);
+            $target = $tStmt->fetch();
 
-        $tStmt = $pdo->prepare("
-            SELECT q.ticket_number, q.student_id, s.service_name
-            FROM queue_tickets q
-            JOIN services s ON q.service_id = s.id
-            WHERE q.id = ?
-        ");
-        $tStmt->execute([$ticketId]);
-        $target = $tStmt->fetch();
+            if ($target) {
+                // Complete previous only if target ticket is valid for this office
+                $pdo->prepare("UPDATE queue_tickets SET status = 'Completed', completed_at = NOW() WHERE office_id = ? AND queue_date = CURDATE() AND status = 'Now Serving'")
+                    ->execute([$activeOfficeId]);
+
+                $pdo->prepare("UPDATE queue_tickets SET status = 'Now Serving', called_at = NOW() WHERE id = ? AND office_id = ?")
+                    ->execute([$ticketId, $activeOfficeId]);
+            }
+            $pdo->commit();
+        } catch (Exception $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('[CTUQueueEase] serve_specific error: ' . $e->getMessage());
+            set_flash('error', 'Could not serve the selected ticket. Please try again.');
+            redirect(base_url('admin/queue_caller.php?office_id=' . $activeOfficeId));
+        }
 
         if ($target) {
-            $pdo->prepare("UPDATE queue_tickets SET status = 'Now Serving', called_at = NOW() WHERE id = ?")->execute([$ticketId]);
             notify_user_with_email(
                 $pdo,
                 $target['student_id'],
@@ -126,6 +161,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 ]
             );
             set_flash('success', 'Now serving ' . $target['ticket_number'] . '!');
+        } else {
+            set_flash('error', 'Ticket not found or no longer waiting.');
         }
     }
     redirect(base_url('admin/queue_caller.php?office_id=' . $activeOfficeId));
@@ -133,20 +170,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
 // Action 3: Mark Current Ticket as Completed
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'mark_completed') {
+    require_valid_csrf(base_url('admin/queue_caller.php?office_id=' . $activeOfficeId));
+
     $ticketId = (int)($_POST['ticket_id'] ?? 0);
     $tStmt = $pdo->prepare("
         SELECT q.student_id, q.ticket_number, s.service_name
         FROM queue_tickets q
         JOIN services s ON q.service_id = s.id
-        WHERE q.id = ?
+        WHERE q.id = ? AND q.office_id = ?
     ");
-    $tStmt->execute([$ticketId]);
+    $tStmt->execute([$ticketId, $activeOfficeId]);
     $tRow = $tStmt->fetch();
 
-    $pdo->prepare("UPDATE queue_tickets SET status = 'Completed', completed_at = NOW() WHERE id = ? AND office_id = ?")
-        ->execute([$ticketId, $activeOfficeId]);
+    $upd = $pdo->prepare("UPDATE queue_tickets SET status = 'Completed', completed_at = NOW() WHERE id = ? AND office_id = ? AND status = 'Now Serving'");
+    $upd->execute([$ticketId, $activeOfficeId]);
 
-    if ($tRow) {
+    if ($tRow && $upd->rowCount() > 0) {
         notify_user_with_email(
             $pdo,
             $tRow['student_id'],
@@ -167,27 +206,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 'cta_label' => 'View Queue History',
             ]
         );
+        set_flash('success', 'Ticket marked as Completed.');
     }
-    set_flash('success', 'Ticket marked as Completed.');
     redirect(base_url('admin/queue_caller.php?office_id=' . $activeOfficeId));
 }
 
 // Action 4: Mark as Cancelled / No-Show
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'mark_cancelled') {
+    require_valid_csrf(base_url('admin/queue_caller.php?office_id=' . $activeOfficeId));
+
     $ticketId = (int)($_POST['ticket_id'] ?? 0);
     $tStmt = $pdo->prepare("
         SELECT q.student_id, q.ticket_number, s.service_name
         FROM queue_tickets q
         JOIN services s ON q.service_id = s.id
-        WHERE q.id = ?
+        WHERE q.id = ? AND q.office_id = ?
     ");
-    $tStmt->execute([$ticketId]);
+    $tStmt->execute([$ticketId, $activeOfficeId]);
     $tRow = $tStmt->fetch();
 
-    $pdo->prepare("UPDATE queue_tickets SET status = 'Cancelled' WHERE id = ? AND office_id = ?")
-        ->execute([$ticketId, $activeOfficeId]);
+    $upd = $pdo->prepare("UPDATE queue_tickets SET status = 'Cancelled' WHERE id = ? AND office_id = ? AND status IN ('Waiting', 'Now Serving')");
+    $upd->execute([$ticketId, $activeOfficeId]);
 
-    if ($tRow) {
+    if ($tRow && $upd->rowCount() > 0) {
         notify_user_with_email(
             $pdo,
             $tRow['student_id'],
@@ -208,8 +249,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 'cta_label' => 'Get New Ticket',
             ]
         );
+        set_flash('warning', 'Ticket marked as Cancelled (No-show).');
     }
-    set_flash('warning', 'Ticket marked as Cancelled (No-show).');
     redirect(base_url('admin/queue_caller.php?office_id=' . $activeOfficeId));
 }
 
@@ -367,6 +408,7 @@ require_once __DIR__ . '/layout_header.php';
         <!-- Current Serving Actions -->
         <div class="grid grid-cols-2 gap-3 mb-4">
           <form method="POST">
+            <?= csrf_field() ?>
             <input type="hidden" name="action" value="mark_completed">
             <input type="hidden" name="ticket_id" value="<?= $currentServing['id'] ?>">
             <button type="submit" class="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow transition flex items-center justify-center space-x-1.5">
@@ -376,6 +418,7 @@ require_once __DIR__ . '/layout_header.php';
           </form>
 
           <form method="POST" onsubmit="return confirm('Mark this student as No-Show / Cancelled?');">
+            <?= csrf_field() ?>
             <input type="hidden" name="action" value="mark_cancelled">
             <input type="hidden" name="ticket_id" value="<?= $currentServing['id'] ?>">
             <button type="submit" class="w-full py-2.5 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5">
@@ -395,6 +438,7 @@ require_once __DIR__ . '/layout_header.php';
 
       <!-- Big Call Next Button -->
       <form method="POST">
+        <?= csrf_field() ?>
         <input type="hidden" name="action" value="call_next">
         <button type="submit" class="w-full py-3.5 px-4 bg-ctu-blue hover:bg-ctu-dark text-white font-black text-sm rounded-2xl shadow-lg hover:shadow-xl transition flex items-center justify-center space-x-2 border-b-4 border-amber-400 active:translate-y-0.5">
           <i class="fa-solid fa-bullhorn text-amber-300 text-base"></i>
@@ -464,6 +508,7 @@ require_once __DIR__ . '/layout_header.php';
                   </td>
                   <td class="py-3.5 px-4 text-right whitespace-nowrap">
                     <form method="POST" class="inline">
+                      <?= csrf_field() ?>
                       <input type="hidden" name="action" value="serve_specific">
                       <input type="hidden" name="ticket_id" value="<?= $w['id'] ?>">
                       <button type="submit" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-amber-300 font-bold text-xs rounded-lg shadow-sm transition">

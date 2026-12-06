@@ -16,6 +16,7 @@ $error = '';
 $flash = get_flash();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_valid_csrf(base_url('login.php'));
     $identifier = trim($_POST['identifier'] ?? '');
     $password   = trim($_POST['password'] ?? '');
 
@@ -70,10 +71,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         extend: {
           colors: {
             ctu: {
-              blue: '#003366',
-              dark: '#002244',
+              blue: '#991b1b',
+              dark: '#7f1d1d',
               gold: '#f59e0b',
-              accent: '#0284c7'
+              accent: '#0f294a'
             }
           }
         }
@@ -81,10 +82,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
   </script>
 </head>
-<body class="bg-slate-100 min-h-screen flex flex-col justify-center items-center py-10 px-4 font-sans">
+<body class="min-h-screen flex flex-col justify-center items-center py-10 px-4 font-sans relative bg-slate-900 bg-cover bg-center bg-fixed" style="background-image: url('<?= base_url('assets/images/ctu_campus_bg.jpg') ?>');">
+  <!-- Subtle dark/blue overlay for readability -->
+  <div class="fixed inset-0 bg-gradient-to-br from-slate-900/65 via-ctu-dark/55 to-slate-900/70 backdrop-blur-[2px] pointer-events-none"></div>
 
   <!-- Card Container -->
-  <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+  <div class="relative z-10 max-w-md w-full bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-white/30 overflow-hidden">
     
     <!-- CTU Header Branding -->
     <div class="bg-ctu-blue px-6 py-6 text-center text-white relative border-b-4 border-ctu-gold">
@@ -115,6 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       <!-- Sign In Form -->
       <form action="login.php" method="POST" class="space-y-4">
+        <?= csrf_field() ?>
         <div>
           <label for="identifier" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
             Student ID No. / Staff ID / Email
@@ -164,8 +168,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
   </div>
 
-  <div class="mt-6 text-center">
-    <a href="index.php" class="text-xs text-slate-500 hover:text-slate-800 flex items-center justify-center space-x-1">
+  <div class="relative z-10 mt-6 text-center">
+    <a href="index.php" class="text-xs font-medium text-white/90 hover:text-white drop-shadow flex items-center justify-center space-x-1 transition">
       <i class="fa-solid fa-arrow-left mr-1"></i>
       <span>Back to Home</span>
     </a>

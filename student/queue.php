@@ -8,54 +8,71 @@ $selectedOfficeId = (int)($_GET['office_id'] ?? 0);
 
 // Handle Ticket Generation
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'generate_ticket') {
+    require_valid_csrf(base_url('student/queue.php'));
+
     $officeId  = (int)($_POST['office_id'] ?? 0);
     $serviceId = (int)($_POST['service_id'] ?? 0);
 
     if ($officeId <= 0 || $serviceId <= 0) {
         set_flash('error', 'Please choose both an office and a service.');
     } else {
-        // Check if student already has an active ticket (Waiting or Now Serving) in this office today
-        $activeCheck = $pdo->prepare("
-            SELECT id, ticket_number FROM queue_tickets 
-            WHERE student_id = ? AND office_id = ? AND queue_date = CURDATE() AND status IN ('Waiting', 'Now Serving')
-            LIMIT 1
-        ");
-        $activeCheck->execute([$user['id'], $officeId]);
-        $existing = $activeCheck->fetch();
+        // Fetch office & service info for ticket prefix and email details
+        $offStmt = $pdo->prepare("SELECT counter_prefix, office_name, location FROM offices WHERE id = ? AND is_active = 1");
+        $offStmt->execute([$officeId]);
+        $office = $offStmt->fetch();
 
-        if ($existing) {
-            set_flash('error', 'You already have an active ticket (' . htmlspecialchars($existing['ticket_number']) . ') in this office. Please wait for it to be completed or cancel it first.');
+        $servStmt = $pdo->prepare("SELECT service_name, estimated_minutes FROM services WHERE id = ? AND office_id = ? AND is_active = 1");
+        $servStmt->execute([$serviceId, $officeId]);
+        $service = $servStmt->fetch();
+
+        if (!$office || !$service) {
+            set_flash('error', 'Selected office or service does not exist or is inactive.');
         } else {
-            // Fetch office & service info for ticket prefix and email details
-            $offStmt = $pdo->prepare("SELECT counter_prefix, office_name, location FROM offices WHERE id = ?");
-            $offStmt->execute([$officeId]);
-            $office = $offStmt->fetch();
-
-            $servStmt = $pdo->prepare("SELECT service_name, estimated_minutes FROM services WHERE id = ? AND office_id = ?");
-            $servStmt->execute([$serviceId, $officeId]);
-            $service = $servStmt->fetch();
-
-            if (!$office || !$service) {
-                set_flash('error', 'Selected office or service does not exist.');
-            } else {
-                // Determine next sequential order for this office today
-                $seqStmt = $pdo->prepare("
-                    SELECT COALESCE(MAX(queue_order), 0) + 1 AS next_order 
-                    FROM queue_tickets 
-                    WHERE office_id = ? AND queue_date = CURDATE()
+            $ticketNumber = null;
+            $duplicateTicket = null;
+            $pdo->beginTransaction();
+            try {
+                // Lock active check & sequence generation inside transaction
+                $activeCheck = $pdo->prepare("
+                    SELECT id, ticket_number FROM queue_tickets 
+                    WHERE student_id = ? AND office_id = ? AND queue_date = CURDATE() AND status IN ('Waiting', 'Now Serving')
+                    LIMIT 1 FOR UPDATE
                 ");
-                $seqStmt->execute([$officeId]);
-                $nextOrder = (int)$seqStmt->fetchColumn();
+                $activeCheck->execute([$user['id'], $officeId]);
+                $duplicateTicket = $activeCheck->fetch();
 
-                // Format ticket number (e.g. REG-001, CSH-015)
-                $ticketNumber = sprintf('%s-%03d', $office['counter_prefix'], $nextOrder);
+                if (!$duplicateTicket) {
+                    $seqStmt = $pdo->prepare("
+                        SELECT COALESCE(MAX(queue_order), 0) + 1 AS next_order 
+                        FROM queue_tickets 
+                        WHERE office_id = ? AND queue_date = CURDATE()
+                        FOR UPDATE
+                    ");
+                    $seqStmt->execute([$officeId]);
+                    $nextOrder = (int)$seqStmt->fetchColumn();
 
-                $insertStmt = $pdo->prepare("
-                    INSERT INTO queue_tickets (ticket_number, student_id, office_id, service_id, queue_date, queue_order, status)
-                    VALUES (?, ?, ?, ?, CURDATE(), ?, 'Waiting')
-                ");
-                $insertStmt->execute([$ticketNumber, $user['id'], $officeId, $serviceId, $nextOrder]);
+                    // Format ticket number (e.g. REG-001, CSH-015)
+                    $ticketNumber = sprintf('%s-%03d', $office['counter_prefix'], $nextOrder);
 
+                    $insertStmt = $pdo->prepare("
+                        INSERT INTO queue_tickets (ticket_number, student_id, office_id, service_id, queue_date, queue_order, status)
+                        VALUES (?, ?, ?, ?, CURDATE(), ?, 'Waiting')
+                    ");
+                    $insertStmt->execute([$ticketNumber, $user['id'], $officeId, $serviceId, $nextOrder]);
+                }
+                $pdo->commit();
+            } catch (Exception $e) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                error_log('[CTUQueueEase] generate_ticket error: ' . $e->getMessage());
+                set_flash('error', 'Could not generate queue ticket right now. Please try again.');
+                redirect(base_url('student/queue.php'));
+            }
+
+            if ($duplicateTicket) {
+                set_flash('error', 'You already have an active ticket (' . htmlspecialchars($duplicateTicket['ticket_number']) . ') in this office. Please wait for it to be completed or cancel it first.');
+            } elseif ($ticketNumber) {
                 // Also create a notification + send email to the student
                 notify_user_with_email(
                     $pdo,
@@ -88,6 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
 // Handle Cancel Ticket
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'cancel_ticket') {
+    require_valid_csrf(base_url('student/queue.php'));
     $ticketId = (int)($_POST['ticket_id'] ?? 0);
     $tInfoStmt = $pdo->prepare("
         SELECT q.ticket_number, o.office_name, s.service_name
@@ -185,6 +203,7 @@ $myTickets = $myTicketsStmt->fetchAll();
       </div>
 
       <form action="queue.php" method="POST" class="space-y-4">
+        <?= csrf_field() ?>
         <input type="hidden" name="action" value="generate_ticket">
 
         <div>
@@ -290,6 +309,7 @@ $myTickets = $myTicketsStmt->fetchAll();
                 </a>
                 <?php if ($ticket['status'] === 'Waiting'): ?>
                   <form method="POST" onsubmit="return confirm('Do you really want to cancel this ticket?');" class="inline">
+                    <?= csrf_field() ?>
                     <input type="hidden" name="action" value="cancel_ticket">
                     <input type="hidden" name="ticket_id" value="<?= $ticket['id'] ?>">
                     <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">

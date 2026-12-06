@@ -150,6 +150,12 @@ try {
 
     // 4. Send a message
     if ($action === 'send' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!verify_csrf_token()) {
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'message' => 'Invalid or expired security token. Please refresh the page.']);
+            exit;
+        }
+
         $input = json_decode(file_get_contents('php://input'), true);
         if (!is_array($input)) {
             $input = $_POST;
@@ -199,6 +205,10 @@ try {
 
     echo json_encode(['status' => 'error', 'message' => 'Invalid action']);
 } catch (Exception $e) {
+    error_log('[CTUQueueEase] chat API error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+    echo json_encode([
+        'status'  => 'error',
+        'message' => (defined('APP_ENV') && APP_ENV === 'development') ? $e->getMessage() : 'Unable to process chat request.'
+    ]);
 }
