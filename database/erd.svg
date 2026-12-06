@@ -1,0 +1,346 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1070" width="1400" height="1070" font-family="Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <!-- One (||) marker -->
+    <marker id="one" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <line x1="6" y1="1" x2="6" y2="11" stroke="#475569" stroke-width="1.8"/>
+      <line x1="10" y1="1" x2="10" y2="11" stroke="#475569" stroke-width="1.8"/>
+    </marker>
+    <!-- Many (0..N crow's foot) marker -->
+    <marker id="many" viewBox="0 0 16 14" refX="14" refY="7" markerWidth="14" markerHeight="12" orient="auto-start-reverse">
+      <circle cx="3" cy="7" r="2.3" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+      <line x1="7" y1="7" x2="15" y2="2" stroke="#475569" stroke-width="1.6"/>
+      <line x1="7" y1="7" x2="15" y2="7" stroke="#475569" stroke-width="1.6"/>
+      <line x1="7" y1="7" x2="15" y2="12" stroke="#475569" stroke-width="1.6"/>
+    </marker>
+    <!-- Optional One (0..1) marker -->
+    <marker id="opt-one" viewBox="0 0 14 12" refX="12" refY="6" markerWidth="12" markerHeight="10" orient="auto-start-reverse">
+      <circle cx="4" cy="6" r="2.3" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+      <line x1="10" y1="1" x2="10" y2="11" stroke="#475569" stroke-width="1.8"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1400" height="1070" fill="#f8fafc"/>
+
+  <!-- Subtle Grid Dots -->
+  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+  </pattern>
+  <rect width="1400" height="1070" fill="url(#dots)"/>
+
+  <!-- Top Branding Header -->
+  <rect x="0" y="0" width="1400" height="64" fill="#991b1b"/>
+  <rect x="0" y="64" width="1400" height="4" fill="#f59e0b"/>
+  <text x="32" y="30" fill="#ffffff" font-size="20" font-weight="800">CTU QueueEase — Entity Relationship Diagram (ERD)</text>
+  <text x="32" y="50" fill="#fde68a" font-size="12" font-weight="600">Database: ctu_queue_system (MySQL / InnoDB • 9 Tables • Cebu Technological University – Daanbantayan Campus)</text>
+
+  <!-- Legend -->
+  <g transform="translate(970, 18)">
+    <rect x="0" y="0" width="398" height="32" rx="8" fill="#7f1d1d" stroke="#f59e0b" stroke-width="1"/>
+    <rect x="12" y="8" width="24" height="16" rx="3" fill="#f59e0b"/>
+    <text x="24" y="20" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">PK</text>
+    <text x="42" y="20" fill="#ffffff" font-size="11">Primary Key</text>
+
+    <rect x="115" y="8" width="24" height="16" rx="3" fill="#0f294a"/>
+    <text x="127" y="20" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">FK</text>
+    <text x="145" y="20" fill="#ffffff" font-size="11">Foreign Key</text>
+
+    <rect x="220" y="8" width="24" height="16" rx="3" fill="#047857"/>
+    <text x="232" y="20" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">UK</text>
+    <text x="250" y="20" fill="#ffffff" font-size="11">Unique</text>
+
+    <text x="305" y="20" fill="#fde68a" font-size="11" font-weight="700">1 ──&lt; 0..N</text>
+  </g>
+
+  <!-- ==================== RELATIONSHIPS (Crow's Foot) ==================== -->
+  <g fill="none" stroke="#475569" stroke-width="1.6">
+    <!-- 1. offices (1) -> services (N) -->
+    <path d="M 340 140 L 480 140" marker-start="url(#one)" marker-end="url(#many)"/>
+
+    <!-- 2. offices (0..1) -> users (N) -->
+    <path d="M 340 112 L 410 112 L 410 78 L 890 78 L 890 232 L 960 232" marker-start="url(#opt-one)" marker-end="url(#many)"/>
+
+    <!-- 3. offices (1) -> queue_tickets (N) -->
+    <path d="M 190 295 L 190 440" marker-start="url(#one)" marker-end="url(#many)"/>
+
+    <!-- 4. offices (1) -> service_requests (N) -->
+    <path d="M 270 295 L 270 365 L 540 365 L 540 440" marker-start="url(#one)" marker-end="url(#many)"/>
+
+    <!-- 5. offices (1) -> chat_messages (N) -->
+    <path d="M 310 295 L 310 345 L 850 345 L 850 492 L 960 492" marker-start="url(#one)" marker-end="url(#many)"/>
+
+    <!-- 6. services (1) -> queue_tickets (N) -->
+    <path d="M 520 315 L 520 385 L 240 385 L 240 440" marker-start="url(#one)" marker-end="url(#many)"/>
+
+    <!-- 7. services (1) -> service_requests (N) -->
+    <path d="M 620 315 L 620 440" marker-start="url(#one)" marker-end="url(#many)"/>
+
+    <!-- 8. users (1) -> queue_tickets (N) -->
+    <path d="M 960 265 L 820 265 L 820 405 L 295 405 L 295 440" marker-start="url(#one)" marker-end="url(#many)"/>
+
+    <!-- 9. users (1) -> service_requests (N) -->
+    <path d="M 960 295 L 835 295 L 835 422 L 700 422 L 700 440" marker-start="url(#one)" marker-end="url(#many)"/>
+
+    <!-- 10. users (1) -> chat_messages (N) -->
+    <path d="M 1120 395 L 1120 440" marker-start="url(#one)" marker-end="url(#many)"/>
+
+    <!-- 11. users (1) -> notifications (N) -->
+    <path d="M 1280 240 L 1345 240 L 1345 745 L 200 745 L 200 770" marker-start="url(#one)" marker-end="url(#many)"/>
+
+    <!-- 12. users (0..1) -> email_logs (N) -->
+    <path d="M 1280 280 L 1325 280 L 1325 760 L 620 760 L 620 770" marker-start="url(#opt-one)" marker-end="url(#many)"/>
+  </g>
+
+  <!-- ==================== ENTITIES ==================== -->
+
+  <!-- 1. OFFICES -->
+  <g transform="translate(60, 95)" filter="url(#shadow)">
+    <rect width="280" height="200" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <path d="M 0 10 Q 0 0 10 0 L 270 0 Q 280 0 280 10 L 280 32 L 0 32 Z" fill="#991b1b"/>
+    <text x="14" y="21" fill="#ffffff" font-size="13" font-weight="800">offices</text>
+    <text x="266" y="21" text-anchor="end" fill="#fde68a" font-size="10" font-weight="700">TABLE</text>
+
+    <g font-size="11.5" fill="#1e293b">
+      <rect x="8" y="39" width="22" height="14" rx="3" fill="#f59e0b"/><text x="19" y="50" text-anchor="middle" font-size="9" font-weight="800" fill="#0f172a">PK</text>
+      <text x="36" y="50" font-weight="700">id</text><text x="268" y="50" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <rect x="8" y="59" width="22" height="14" rx="3" fill="#047857"/><text x="19" y="70" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">UK</text>
+      <text x="36" y="70" font-weight="600">office_code</text><text x="268" y="70" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(10)</text>
+
+      <text x="36" y="90">office_name</text><text x="268" y="90" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(100)</text>
+      <text x="36" y="110">description</text><text x="268" y="110" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(255)</text>
+      <text x="36" y="130">location</text><text x="268" y="130" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(100)</text>
+      <text x="36" y="150">counter_prefix</text><text x="268" y="150" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(5)</text>
+      <text x="36" y="170">is_active</text><text x="268" y="170" text-anchor="end" fill="#64748b" font-size="10.5">TINYINT(1)</text>
+      <text x="36" y="190">created_at</text><text x="268" y="190" text-anchor="end" fill="#64748b" font-size="10.5">TIMESTAMP</text>
+    </g>
+  </g>
+
+  <!-- 2. SERVICES -->
+  <g transform="translate(480, 95)" filter="url(#shadow)">
+    <rect width="280" height="220" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <path d="M 0 10 Q 0 0 10 0 L 270 0 Q 280 0 280 10 L 280 32 L 0 32 Z" fill="#991b1b"/>
+    <text x="14" y="21" fill="#ffffff" font-size="13" font-weight="800">services</text>
+    <text x="266" y="21" text-anchor="end" fill="#fde68a" font-size="10" font-weight="700">TABLE</text>
+
+    <g font-size="11.5" fill="#1e293b">
+      <rect x="8" y="39" width="22" height="14" rx="3" fill="#f59e0b"/><text x="19" y="50" text-anchor="middle" font-size="9" font-weight="800" fill="#0f172a">PK</text>
+      <text x="36" y="50" font-weight="700">id</text><text x="268" y="50" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <rect x="8" y="59" width="22" height="14" rx="3" fill="#0f294a"/><text x="19" y="70" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">FK</text>
+      <text x="36" y="70" font-weight="600">office_id</text><text x="268" y="70" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <text x="36" y="90">service_name</text><text x="268" y="90" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(120)</text>
+      <text x="36" y="110">service_code</text><text x="268" y="110" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(20)</text>
+      <text x="36" y="130">description</text><text x="268" y="130" text-anchor="end" fill="#64748b" font-size="10.5">TEXT</text>
+      <text x="36" y="150">requirements</text><text x="268" y="150" text-anchor="end" fill="#64748b" font-size="10.5">TEXT</text>
+      <text x="36" y="170">estimated_minutes</text><text x="268" y="170" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+      <text x="36" y="190">is_active</text><text x="268" y="190" text-anchor="end" fill="#64748b" font-size="10.5">TINYINT(1)</text>
+      <text x="36" y="210">created_at</text><text x="268" y="210" text-anchor="end" fill="#64748b" font-size="10.5">TIMESTAMP</text>
+    </g>
+  </g>
+
+  <!-- 3. USERS -->
+  <g transform="translate(960, 95)" filter="url(#shadow)">
+    <rect width="320" height="300" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <path d="M 0 10 Q 0 0 10 0 L 310 0 Q 320 0 320 10 L 320 32 L 0 32 Z" fill="#991b1b"/>
+    <text x="14" y="21" fill="#ffffff" font-size="13" font-weight="800">users</text>
+    <text x="306" y="21" text-anchor="end" fill="#fde68a" font-size="10" font-weight="700">TABLE</text>
+
+    <g font-size="11.5" fill="#1e293b">
+      <rect x="8" y="39" width="22" height="14" rx="3" fill="#f59e0b"/><text x="19" y="50" text-anchor="middle" font-size="9" font-weight="800" fill="#0f172a">PK</text>
+      <text x="36" y="50" font-weight="700">id</text><text x="308" y="50" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <rect x="8" y="59" width="22" height="14" rx="3" fill="#047857"/><text x="19" y="70" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">UK</text>
+      <text x="36" y="70" font-weight="600">student_id_number</text><text x="308" y="70" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(30)</text>
+
+      <text x="36" y="90">full_name</text><text x="308" y="90" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(100)</text>
+
+      <rect x="8" y="99" width="22" height="14" rx="3" fill="#047857"/><text x="19" y="110" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">UK</text>
+      <text x="36" y="110" font-weight="600">email</text><text x="308" y="110" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(100)</text>
+
+      <text x="36" y="130">password</text><text x="308" y="130" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(255)</text>
+      <text x="36" y="150">role</text><text x="308" y="150" text-anchor="end" fill="#64748b" font-size="10.5">ENUM(student,staff,admin)</text>
+
+      <rect x="8" y="159" width="22" height="14" rx="3" fill="#0f294a"/><text x="19" y="170" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">FK</text>
+      <text x="36" y="170" font-weight="600">office_id</text><text x="308" y="170" text-anchor="end" fill="#64748b" font-size="10.5">INT NULL</text>
+
+      <text x="36" y="190">course</text><text x="308" y="190" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(50)</text>
+      <text x="36" y="210">year_level</text><text x="308" y="210" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(20)</text>
+      <text x="36" y="230">contact_number</text><text x="308" y="230" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(20)</text>
+      <text x="36" y="250">profile_photo</text><text x="308" y="250" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(255)</text>
+      <text x="36" y="270">email_notifications</text><text x="308" y="270" text-anchor="end" fill="#64748b" font-size="10.5">TINYINT(1)</text>
+      <text x="36" y="290">created_at</text><text x="308" y="290" text-anchor="end" fill="#64748b" font-size="10.5">TIMESTAMP</text>
+    </g>
+  </g>
+
+  <!-- 4. QUEUE_TICKETS -->
+  <g transform="translate(60, 440)" filter="url(#shadow)">
+    <rect width="280" height="280" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <path d="M 0 10 Q 0 0 10 0 L 270 0 Q 280 0 280 10 L 280 32 L 0 32 Z" fill="#0f294a"/>
+    <text x="14" y="21" fill="#ffffff" font-size="13" font-weight="800">queue_tickets</text>
+    <text x="266" y="21" text-anchor="end" fill="#fde68a" font-size="10" font-weight="700">TABLE</text>
+
+    <g font-size="11.5" fill="#1e293b">
+      <rect x="8" y="39" width="22" height="14" rx="3" fill="#f59e0b"/><text x="19" y="50" text-anchor="middle" font-size="9" font-weight="800" fill="#0f172a">PK</text>
+      <text x="36" y="50" font-weight="700">id</text><text x="268" y="50" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <text x="36" y="70">ticket_number</text><text x="268" y="70" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(20)</text>
+
+      <rect x="8" y="79" width="22" height="14" rx="3" fill="#0f294a"/><text x="19" y="90" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">FK</text>
+      <text x="36" y="90" font-weight="600">student_id</text><text x="268" y="90" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <rect x="8" y="99" width="22" height="14" rx="3" fill="#0f294a"/><text x="19" y="110" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">FK</text>
+      <text x="36" y="110" font-weight="600">office_id</text><text x="268" y="110" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <rect x="8" y="119" width="22" height="14" rx="3" fill="#0f294a"/><text x="19" y="130" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">FK</text>
+      <text x="36" y="130" font-weight="600">service_id</text><text x="268" y="130" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <text x="36" y="150">queue_date</text><text x="268" y="150" text-anchor="end" fill="#64748b" font-size="10.5">DATE</text>
+      <text x="36" y="170">queue_order</text><text x="268" y="170" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+      <text x="36" y="190">status</text><text x="268" y="190" text-anchor="end" fill="#64748b" font-size="10.5">ENUM(4)</text>
+      <text x="36" y="210">called_at</text><text x="268" y="210" text-anchor="end" fill="#64748b" font-size="10.5">DATETIME</text>
+      <text x="36" y="230">served_at</text><text x="268" y="230" text-anchor="end" fill="#64748b" font-size="10.5">DATETIME</text>
+      <text x="36" y="250">completed_at</text><text x="268" y="250" text-anchor="end" fill="#64748b" font-size="10.5">DATETIME</text>
+      <text x="36" y="270">created_at</text><text x="268" y="270" text-anchor="end" fill="#64748b" font-size="10.5">TIMESTAMP</text>
+    </g>
+  </g>
+
+  <!-- 5. SERVICE_REQUESTS -->
+  <g transform="translate(480, 440)" filter="url(#shadow)">
+    <rect width="280" height="240" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <path d="M 0 10 Q 0 0 10 0 L 270 0 Q 280 0 280 10 L 280 32 L 0 32 Z" fill="#0f294a"/>
+    <text x="14" y="21" fill="#ffffff" font-size="13" font-weight="800">service_requests</text>
+    <text x="266" y="21" text-anchor="end" fill="#fde68a" font-size="10" font-weight="700">TABLE</text>
+
+    <g font-size="11.5" fill="#1e293b">
+      <rect x="8" y="39" width="22" height="14" rx="3" fill="#f59e0b"/><text x="19" y="50" text-anchor="middle" font-size="9" font-weight="800" fill="#0f172a">PK</text>
+      <text x="36" y="50" font-weight="700">id</text><text x="268" y="50" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <rect x="8" y="59" width="22" height="14" rx="3" fill="#047857"/><text x="19" y="70" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">UK</text>
+      <text x="36" y="70" font-weight="600">tracking_code</text><text x="268" y="70" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(30)</text>
+
+      <rect x="8" y="79" width="22" height="14" rx="3" fill="#0f294a"/><text x="19" y="90" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">FK</text>
+      <text x="36" y="90" font-weight="600">student_id</text><text x="268" y="90" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <rect x="8" y="99" width="22" height="14" rx="3" fill="#0f294a"/><text x="19" y="110" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">FK</text>
+      <text x="36" y="110" font-weight="600">office_id</text><text x="268" y="110" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <rect x="8" y="119" width="22" height="14" rx="3" fill="#0f294a"/><text x="19" y="130" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">FK</text>
+      <text x="36" y="130" font-weight="600">service_id</text><text x="268" y="130" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <text x="36" y="150">request_details</text><text x="268" y="150" text-anchor="end" fill="#64748b" font-size="10.5">TEXT</text>
+      <text x="36" y="170">status</text><text x="268" y="170" text-anchor="end" fill="#64748b" font-size="10.5">ENUM(4)</text>
+      <text x="36" y="190">admin_remarks</text><text x="268" y="190" text-anchor="end" fill="#64748b" font-size="10.5">TEXT</text>
+      <text x="36" y="210">submitted_at</text><text x="268" y="210" text-anchor="end" fill="#64748b" font-size="10.5">TIMESTAMP</text>
+      <text x="36" y="230">updated_at</text><text x="268" y="230" text-anchor="end" fill="#64748b" font-size="10.5">TIMESTAMP</text>
+    </g>
+  </g>
+
+  <!-- 6. CHAT_MESSAGES -->
+  <g transform="translate(960, 440)" filter="url(#shadow)">
+    <rect width="320" height="200" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <path d="M 0 10 Q 0 0 10 0 L 310 0 Q 320 0 320 10 L 320 32 L 0 32 Z" fill="#0f294a"/>
+    <text x="14" y="21" fill="#ffffff" font-size="13" font-weight="800">chat_messages</text>
+    <text x="306" y="21" text-anchor="end" fill="#fde68a" font-size="10" font-weight="700">TABLE</text>
+
+    <g font-size="11.5" fill="#1e293b">
+      <rect x="8" y="39" width="22" height="14" rx="3" fill="#f59e0b"/><text x="19" y="50" text-anchor="middle" font-size="9" font-weight="800" fill="#0f172a">PK</text>
+      <text x="36" y="50" font-weight="700">id</text><text x="308" y="50" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <rect x="8" y="59" width="22" height="14" rx="3" fill="#0f294a"/><text x="19" y="70" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">FK</text>
+      <text x="36" y="70" font-weight="600">student_id</text><text x="308" y="70" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <rect x="8" y="79" width="22" height="14" rx="3" fill="#0f294a"/><text x="19" y="90" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">FK</text>
+      <text x="36" y="90" font-weight="600">office_id</text><text x="308" y="90" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <rect x="8" y="99" width="22" height="14" rx="3" fill="#0f294a"/><text x="19" y="110" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">FK</text>
+      <text x="36" y="110" font-weight="600">sender_id</text><text x="308" y="110" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <text x="36" y="130">sender_role</text><text x="308" y="130" text-anchor="end" fill="#64748b" font-size="10.5">ENUM(student,staff,admin)</text>
+      <text x="36" y="150">message</text><text x="308" y="150" text-anchor="end" fill="#64748b" font-size="10.5">TEXT</text>
+      <text x="36" y="170">is_read</text><text x="308" y="170" text-anchor="end" fill="#64748b" font-size="10.5">TINYINT(1)</text>
+      <text x="36" y="190">created_at</text><text x="308" y="190" text-anchor="end" fill="#64748b" font-size="10.5">TIMESTAMP</text>
+    </g>
+  </g>
+
+  <!-- 7. NOTIFICATIONS -->
+  <g transform="translate(60, 770)" filter="url(#shadow)">
+    <rect width="280" height="180" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <path d="M 0 10 Q 0 0 10 0 L 270 0 Q 280 0 280 10 L 280 32 L 0 32 Z" fill="#334155"/>
+    <text x="14" y="21" fill="#ffffff" font-size="13" font-weight="800">notifications</text>
+    <text x="266" y="21" text-anchor="end" fill="#fde68a" font-size="10" font-weight="700">TABLE</text>
+
+    <g font-size="11.5" fill="#1e293b">
+      <rect x="8" y="39" width="22" height="14" rx="3" fill="#f59e0b"/><text x="19" y="50" text-anchor="middle" font-size="9" font-weight="800" fill="#0f172a">PK</text>
+      <text x="36" y="50" font-weight="700">id</text><text x="268" y="50" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <rect x="8" y="59" width="22" height="14" rx="3" fill="#0f294a"/><text x="19" y="70" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">FK</text>
+      <text x="36" y="70" font-weight="600">user_id</text><text x="268" y="70" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <text x="36" y="90">title</text><text x="268" y="90" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(150)</text>
+      <text x="36" y="110">message</text><text x="268" y="110" text-anchor="end" fill="#64748b" font-size="10.5">TEXT</text>
+      <text x="36" y="130">type</text><text x="268" y="130" text-anchor="end" fill="#64748b" font-size="10.5">ENUM(queue,request,system)</text>
+      <text x="36" y="150">is_read</text><text x="268" y="150" text-anchor="end" fill="#64748b" font-size="10.5">TINYINT(1)</text>
+      <text x="36" y="170">created_at</text><text x="268" y="170" text-anchor="end" fill="#64748b" font-size="10.5">TIMESTAMP</text>
+    </g>
+  </g>
+
+  <!-- 8. EMAIL_LOGS -->
+  <g transform="translate(480, 770)" filter="url(#shadow)">
+    <rect width="280" height="240" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <path d="M 0 10 Q 0 0 10 0 L 270 0 Q 280 0 280 10 L 280 32 L 0 32 Z" fill="#334155"/>
+    <text x="14" y="21" fill="#ffffff" font-size="13" font-weight="800">email_logs</text>
+    <text x="266" y="21" text-anchor="end" fill="#fde68a" font-size="10" font-weight="700">TABLE</text>
+
+    <g font-size="11.5" fill="#1e293b">
+      <rect x="8" y="39" width="22" height="14" rx="3" fill="#f59e0b"/><text x="19" y="50" text-anchor="middle" font-size="9" font-weight="800" fill="#0f172a">PK</text>
+      <text x="36" y="50" font-weight="700">id</text><text x="268" y="50" text-anchor="end" fill="#64748b" font-size="10.5">INT</text>
+
+      <rect x="8" y="59" width="22" height="14" rx="3" fill="#0f294a"/><text x="19" y="70" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">FK</text>
+      <text x="36" y="70" font-weight="600">user_id</text><text x="268" y="70" text-anchor="end" fill="#64748b" font-size="10.5">INT NULL</text>
+
+      <text x="36" y="90">recipient_email</text><text x="268" y="90" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(150)</text>
+      <text x="36" y="110">recipient_name</text><text x="268" y="110" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(150)</text>
+      <text x="36" y="130">subject</text><text x="268" y="130" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(200)</text>
+      <text x="36" y="150">body_html</text><text x="268" y="150" text-anchor="end" fill="#64748b" font-size="10.5">MEDIUMTEXT</text>
+      <text x="36" y="170">event_type</text><text x="268" y="170" text-anchor="end" fill="#64748b" font-size="10.5">VARCHAR(50)</text>
+      <text x="36" y="190">status</text><text x="268" y="190" text-anchor="end" fill="#64748b" font-size="10.5">ENUM(4)</text>
+      <text x="36" y="210">error_message</text><text x="268" y="210" text-anchor="end" fill="#64748b" font-size="10.5">TEXT</text>
+      <text x="36" y="230">created_at</text><text x="268" y="230" text-anchor="end" fill="#64748b" font-size="10.5">TIMESTAMP</text>
+    </g>
+  </g>
+
+  <!-- 9. EMAIL_SETTINGS (Standalone Config Table) -->
+  <g transform="translate(960, 680)" filter="url(#shadow)">
+    <rect width="320" height="366" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <path d="M 0 10 Q 0 0 10 0 L 310 0 Q 320 0 320 10 L 320 32 L 0 32 Z" fill="#334155"/>
+    <text x="14" y="21" fill="#ffffff" font-size="13" font-weight="800">email_settings</text>
+    <text x="306" y="21" text-anchor="end" fill="#fde68a" font-size="10" font-weight="700">CONFIG (1 ROW)</text>
+
+    <g font-size="11" fill="#1e293b">
+      <rect x="8" y="38" width="22" height="14" rx="3" fill="#f59e0b"/><text x="19" y="49" text-anchor="middle" font-size="9" font-weight="800" fill="#0f172a">PK</text>
+      <text x="36" y="49" font-weight="700">id</text><text x="308" y="49" text-anchor="end" fill="#64748b" font-size="10">INT (DEFAULT 1)</text>
+      <text x="36" y="67">is_enabled</text><text x="308" y="67" text-anchor="end" fill="#64748b" font-size="10">TINYINT(1)</text>
+      <text x="36" y="85">transport_mode</text><text x="308" y="85" text-anchor="end" fill="#64748b" font-size="10">ENUM(smtp,phpmail,log_only)</text>
+      <text x="36" y="103">smtp_host</text><text x="308" y="103" text-anchor="end" fill="#64748b" font-size="10">VARCHAR(150)</text>
+      <text x="36" y="121">smtp_port</text><text x="308" y="121" text-anchor="end" fill="#64748b" font-size="10">INT</text>
+      <text x="36" y="139">smtp_encryption</text><text x="308" y="139" text-anchor="end" fill="#64748b" font-size="10">ENUM(tls,ssl,none)</text>
+      <text x="36" y="157">smtp_username</text><text x="308" y="157" text-anchor="end" fill="#64748b" font-size="10">VARCHAR(150)</text>
+      <text x="36" y="175">smtp_password</text><text x="308" y="175" text-anchor="end" fill="#64748b" font-size="10">VARCHAR(255)</text>
+      <text x="36" y="193">from_email</text><text x="308" y="193" text-anchor="end" fill="#64748b" font-size="10">VARCHAR(150)</text>
+      <text x="36" y="211">from_name</text><text x="308" y="211" text-anchor="end" fill="#64748b" font-size="10">VARCHAR(150)</text>
+      <text x="36" y="229">notify_on_welcome</text><text x="308" y="229" text-anchor="end" fill="#64748b" font-size="10">TINYINT(1)</text>
+      <text x="36" y="247">notify_on_ticket_issued</text><text x="308" y="247" text-anchor="end" fill="#64748b" font-size="10">TINYINT(1)</text>
+      <text x="36" y="265">notify_on_ticket_called</text><text x="308" y="265" text-anchor="end" fill="#64748b" font-size="10">TINYINT(1)</text>
+      <text x="36" y="283">notify_on_ticket_completed</text><text x="308" y="283" text-anchor="end" fill="#64748b" font-size="10">TINYINT(1)</text>
+      <text x="36" y="301">notify_on_ticket_cancelled</text><text x="308" y="301" text-anchor="end" fill="#64748b" font-size="10">TINYINT(1)</text>
+      <text x="36" y="319">notify_on_request_submitted</text><text x="308" y="319" text-anchor="end" fill="#64748b" font-size="10">TINYINT(1)</text>
+      <text x="36" y="337">notify_on_request_updated</text><text x="308" y="337" text-anchor="end" fill="#64748b" font-size="10">TINYINT(1)</text>
+      <text x="36" y="355">notify_staff_on_request / updated_at</text><text x="308" y="355" text-anchor="end" fill="#64748b" font-size="10">TINYINT(1) / TS</text>
+    </g>
+  </g>
+</svg>

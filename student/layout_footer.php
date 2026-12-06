@@ -83,9 +83,13 @@
       try {
         const res = await fetch(`../api/queue_status.php?student_id=${currentStudentId}`);
         const data = await res.json();
-        if (data.status === 'success' && data.student_ticket) {
+        if (data.status === 'success') {
           const t = data.student_ticket;
-          if (t.status === 'Now Serving' && hasAlertedForTicket != t.id) {
+          if (!t || t.status !== 'Now Serving') {
+            dismissServingAlert();
+            return;
+          }
+          if (hasAlertedForTicket != t.id) {
             hasAlertedForTicket = t.id;
             sessionStorage.setItem('alerted_ticket_id', t.id);
             document.getElementById('alertTicketNumber').textContent = t.ticket_number;
